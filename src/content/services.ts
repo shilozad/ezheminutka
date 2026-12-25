@@ -29,7 +29,5 @@ const make = (enabled: ServiceId[]): Service[] =>
   }));
 const allServices = Object.keys(titles) as ServiceId[];
 export const servicesByLocation: Record<LocationSlug, Service[]> = {
-  moscow: make(allServices),
   spb: make(allServices),
-  kazan: make(allServices),
 };

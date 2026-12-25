@@ -11,39 +11,12 @@ export type Tariff = {
 };
 export type LocationTariffs = { cards: Tariff[]; conditions: string[] };
 export const tariffsByLocation: Record<LocationSlug, LocationTariffs> = {
-  moscow: {
-    cards: [
-      {
-        id: "per-minute",
-        title: "Поминутная оплата",
-        price: 15,
-        priceSuffix: "₽ / минута",
-        description: "Минимальное посещение — 30 минут.",
-        features: ["Входной билет / ежиная карта — 450 ₽"],
-      },
-      {
-        id: "all-inclusive",
-        title: "Всё включено",
-        price: 1800,
-        priceSuffix: "₽",
-        description: "Безлимитный формат знакомства.",
-        features: [
-          "Входной билет и безлимитное время",
-          "Кормление ёжиков",
-          "Беспроигрышная лотерея",
-          "Фото ёжика",
-        ],
-        accent: true,
-      },
-    ],
-    conditions: ["Дети до 3 лет — бесплатно", "Абонемент на месяц — 15 000 ₽"],
-  },
   spb: {
     cards: [
       {
         id: "minute-visit",
         title: "Поминутная оплата",
-        price: 14,
+        price: 15,
         priceSuffix: "₽ / минута",
         description: "Оплата времени в кафе.",
         features: ["Входной билет / ежиная карта — 400 ₽"],
@@ -51,7 +24,7 @@ export const tariffsByLocation: Record<LocationSlug, LocationTariffs> = {
       {
         id: "hedgehog-feeding",
         title: "Кормление ежа",
-        price: 450,
+        price: 500,
         priceSuffix: "₽",
         description: "Дополнительная опция к посещению.",
         note: "Опционально",
@@ -59,45 +32,23 @@ export const tariffsByLocation: Record<LocationSlug, LocationTariffs> = {
       {
         id: "inclusive-format",
         title: "Всё включено",
-        price: null,
-        description: "Отдельный комплексный формат.",
-        note: "Стоимость не указана",
-        accent: true,
-      },
-    ],
-    conditions: ["Дети до 3 лет — бесплатно", "Абонемент на месяц — 10 000 ₽"],
-  },
-  kazan: {
-    cards: [
-      {
-        id: "children-hour",
-        title: "Гости 3–14 лет",
-        price: 900,
-        priceSuffix: "₽ / час",
-        description: "Почасовая модель посещения.",
-      },
-      {
-        id: "adult-hour",
-        title: "Гости старше 14 лет",
-        price: 1100,
-        priceSuffix: "₽ / час",
-        description: "Почасовая модель посещения.",
-      },
-      {
-        id: "three-hours-inclusive",
-        title: "Всё включено",
-        price: 1500,
+        price: 1800,
         priceSuffix: "₽",
-        description: "Продолжительность — 3 часа.",
+        description: "Комплексный тариф на одного гостя.",
         features: [
-          "Ежиная карта",
-          "Кормление ёжика",
-          "Беспроигрышная лотерея",
-          "Скидка на сувениры",
+          "Входной билет",
+          "Безлимитное время",
+          "Кормление ёжиков",
+          "Лотерея",
+          "Скидка 15% на сувениры",
         ],
         accent: true,
       },
     ],
-    conditions: ["Дети до 3 лет — бесплатно", "Абонемент — 10 000 ₽"],
+    conditions: [
+      "Дети до 3 лет — бесплатно",
+      "Ежиная карта приобретается с 14 лет; до 14 лет — в сопровождении родителей",
+      "Абонемент на месяц — 10 000 ₽",
+    ],
   },
 };

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     return fail("Сервис временно недоступен.", 503);
   try {
     const result = await getPool().query(
-      "SELECT id,password_hash,session_version FROM admin_users WHERE username=$1 AND active=TRUE",
+      "SELECT id,password_hash,session_version FROM admin_users u WHERE username=$1 AND active=TRUE AND (role='SUPERADMIN' OR (role='LOCATION_ADMIN' AND EXISTS(SELECT 1 FROM admin_user_locations a WHERE a.admin_user_id=u.id AND a.location_id='spb')))",
       [username],
     );
     const user = result.rows[0];

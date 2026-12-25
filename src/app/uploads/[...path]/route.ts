@@ -9,7 +9,8 @@ async function response(params: Promise<{ path: string[] }>, head = false) {
   const parts = (await params).path;
   const ext = parts.at(-1)?.split(".").at(-1)?.toLowerCase();
   if (
-    !parts.length ||
+    parts.length !== 2 ||
+    !["spb", "brand"].includes(parts[0]) ||
     !ext ||
     !types[ext] ||
     parts.some((x) => !x || x === ".." || x.includes("\\"))

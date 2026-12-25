@@ -6,6 +6,10 @@ import type { LocationMedia } from "@/config/media";
 import type { LocationTariffs } from "@/content/tariffs";
 import type { Service } from "@/content/services";
 import type { LocationPresentation } from "@/lib/public-content";
+import type { PublicGalleryItem } from "@/lib/public-gallery";
+import type { NewsItem } from "@/content/cafe-settings";
+import { NewsList } from "./CityNews";
+import { Contacts } from "./Contacts";
 import { AmenityIcon } from "./AmenityIcon";
 const rules = [
   "Слушать администратора",
@@ -20,14 +24,22 @@ export function CityLanding({
   media,
   services,
   presentation,
+  gallery,
+  news,
 }: {
   location: Location;
   tariffs: LocationTariffs;
   media: LocationMedia;
   services: Service[];
   presentation: LocationPresentation;
+  gallery: PublicGalleryItem[];
+  news: NewsItem[];
 }) {
-  const base = `/${location.slug}`;
+  const base = "";
+  const preview = gallery
+    .filter((item) => item.imageUrl)
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .slice(0, 3);
   const enabled = services.filter((x) => x.enabled);
   return (
     <>
@@ -74,67 +86,6 @@ export function CityLanding({
           </div>
         </div>
       </section>
-      <section className="section mint">
-        <div className="container">
-          <span className="eyebrow">{presentation.amenitiesEyebrow}</span>
-          <h2>{presentation.amenitiesTitle}</h2>
-          <div className="amenities">
-            {presentation.amenities.map((amenity, i) => (
-              <article
-                className={`amenity ${amenity.backgroundUrl ? "amenity-photo" : ""}`}
-                key={amenity.id}
-                style={
-                  amenity.backgroundUrl
-                    ? {
-                        backgroundImage: `linear-gradient(rgba(20,30,26,.55),rgba(20,30,26,.7)),url("${amenity.backgroundUrl}")`,
-                      }
-                    : undefined
-                }
-              >
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                <AmenityIcon icon={amenity.iconKey} />
-                <h3>{amenity.title}</h3>
-                <p>{amenity.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="section" id="tariffs">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">Тарифы</span>
-              <h2>Форматы в {location.cityPrepositional}</h2>
-            </div>
-            <p>У каждого кафе свои условия посещения.</p>
-          </div>
-          <div className="tariff-grid">
-            {tariffs.cards.map((t) => (
-              <TariffCard tariff={t} bookingHref={`${base}/booking`} key={t.id} />
-            ))}
-          </div>
-          <div className="tariff-conditions">
-            {tariffs.conditions.map((x) => (
-              <span key={x}>{x}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="section dark" id="occasions">
-        <div className="container">
-          <span className="eyebrow">Доступные возможности</span>
-          <h2>Поводы встретиться</h2>
-          <div className="occasion-grid">
-            {enabled.map((item, i) => (
-              <article className="occasion" key={item.id}>
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                <h3>{item.title}</h3>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
       <section className="section">
         <div className="container hedgehogs">
           <div>
@@ -145,8 +96,22 @@ export function CityLanding({
             </p>
           </div>
           <div className="hedgehog-media">
-            <Media src={media.hedgehog1} alt="Ёжик в Ежеминутке" label="Фотография ёжика" />
-            <Media src={media.hedgehog2} alt="Знакомство с ёжиком" label="Знакомство с ёжиком" />
+            <Media
+              src={
+                gallery.find((x) => x.imageUrl && /ёж|еж/i.test(x.title))?.imageUrl ??
+                media.hedgehog1
+              }
+              alt="Ёжик в Ежеминутке"
+              label="Фотография ёжика"
+            />
+            <Media
+              src={
+                gallery.filter((x) => x.imageUrl && /ёж|еж/i.test(x.title))[1]?.imageUrl ??
+                media.hedgehog2
+              }
+              alt="Знакомство с ёжиком"
+              label="Знакомство с ёжиком"
+            />
           </div>
         </div>
       </section>
@@ -166,6 +131,65 @@ export function CityLanding({
           </ol>
         </div>
       </section>
+      <section className="section mint">
+        <div className="container">
+          <span className="eyebrow">{presentation.amenitiesEyebrow}</span>
+          <h2>{presentation.amenitiesTitle}</h2>
+          <div className="amenities">
+            {presentation.amenities.map((amenity) => (
+              <article
+                className={`amenity ${amenity.backgroundUrl ? "amenity-photo" : ""}`}
+                key={amenity.id}
+                style={
+                  amenity.backgroundUrl
+                    ? {
+                        backgroundImage: `linear-gradient(rgba(20,30,26,.55),rgba(20,30,26,.7)),url("${amenity.backgroundUrl}")`,
+                      }
+                    : undefined
+                }
+              >
+                <AmenityIcon icon={amenity.iconKey} />
+                <h3>{amenity.title}</h3>
+                <p>{amenity.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="section" id="tariffs">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">Тарифы</span>
+              <h2>Стоимость посещения</h2>
+            </div>
+            <p>Выберите подходящий формат отдыха.</p>
+          </div>
+          <div className="tariff-grid">
+            {tariffs.cards.map((t) => (
+              <TariffCard tariff={t} bookingHref={`${base}/booking`} key={t.id} />
+            ))}
+          </div>
+          <div className="tariff-conditions">
+            {tariffs.conditions.map((x) => (
+              <span key={x}>{x}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="section dark" id="occasions">
+        <div className="container">
+          <span className="eyebrow">Доступные возможности</span>
+          <h2>Поводы встретиться</h2>
+          <div className="occasion-grid">
+            {enabled.map((item) => (
+              <article className="occasion" key={item.id}>
+                <h3>{item.title}</h3>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="section" id="gallery">
         <div className="container">
           <div className="section-heading">
@@ -178,25 +202,25 @@ export function CityLanding({
             </Link>
           </div>
           <div className="gallery-preview">
-            <Media src={media.interior1} alt="Интерьер кафе" label="Интерьер кафе" />
-            <Media src={media.hedgehog1} alt="Общение с ёжиками" label="Общение с ёжиками" />
-            <Media src={media.event1} alt="Событие в кафе" label="Событие в кафе" />
+            {preview.length ? (
+              preview.map((item) => (
+                <Media key={item.id} src={item.imageUrl} alt={item.altText} label={item.title} />
+              ))
+            ) : (
+              <p>Фотографии нашего кафе скоро появятся.</p>
+            )}
           </div>
         </div>
       </section>
       <section className="section mint">
         <div className="container">
-          <span className="eyebrow">Новости кафе</span>
-          <div className="empty-state">
-            <span className="media-mark" aria-hidden="true" />
-            <div>
-              <h2>Новости уже в пути</h2>
-              <p>У этого кафе будет собственная лента новостей.</p>
-              <Link className="text-link" href={`${base}/news`}>
-                Открыть раздел →
-              </Link>
-            </div>
+          <div className="section-heading">
+            <h2>Новости кафе</h2>
+            <Link className="text-link" href="/news">
+              Все новости →
+            </Link>
           </div>
+          <NewsList items={news.slice(0, 3)} />
         </div>
       </section>
       <section className="section">
@@ -204,38 +228,34 @@ export function CityLanding({
           <div>
             <span className="eyebrow">Пора знакомиться</span>
             <h2>Хотите познакомиться с ёжиками?</h2>
-            <p>Выберите удобный формат — онлайн-бронирование скоро появится.</p>
+            <p>Выберите удобный формат и оставьте заявку без предоплаты.</p>
           </div>
           <Link className="button button-light" href={`${base}/booking`}>
             Забронировать посещение
           </Link>
         </div>
       </section>
-      <section className="section contacts" id="contacts">
-        <div className="container split">
-          <div>
-            <span className="eyebrow">Контакты</span>
-            <h2>{location.city}</h2>
-            <p className="lead">{location.address}</p>
-          </div>
-          <div className="contact-actions">
-            {location.floor && <p>Этаж: {location.floor}</p>}
-            {location.metro && <p>Метро: {location.metro}</p>}
-            <p>Ежедневно: {location.openingHours}</p>
-            <a href={`tel:${location.phone.replace(/[^+\d]/g, "")}`}>{location.phone}</a>
-            <br />
-            <a href={`mailto:${location.email}`}>{location.email}</a>
-            {location.mapUrl && (
-              <p>
-                <a href={location.mapUrl}>Открыть карту</a>
-              </p>
-            )}
-            {location.vkUrl && (
-              <p>
-                <a href={location.vkUrl}>VK кафе</a>
-              </p>
-            )}
-          </div>
+      <Contacts location={location} />
+      <section className="section" id="faq">
+        <div className="container narrow">
+          <h2>Частые вопросы</h2>
+          <details>
+            <summary>Нужно ли оплачивать бронь заранее?</summary>
+            <p>Нет. Оставьте заявку, администратор свяжется с вами для подтверждения.</p>
+          </details>
+          <details>
+            <summary>Можно ли прийти с ребёнком?</summary>
+            <p>
+              Да, дети могут посетить кафе в сопровождении взрослых. Правила общения с животными
+              объяснит администратор.
+            </p>
+          </details>
+          <details>
+            <summary>Можно ли провести день рождения?</summary>
+            <p>
+              Выберите формат праздника при бронировании, чтобы обсудить детали с администратором.
+            </p>
+          </details>
         </div>
       </section>
     </>

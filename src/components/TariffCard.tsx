@@ -7,7 +7,7 @@ export function TariffCard({ tariff, bookingHref }: { tariff: Tariff; bookingHre
       <p>{tariff.description}</p>
       <strong>
         {tariff.price === null
-          ? "Без указанной стоимости"
+          ? "Уточняйте стоимость"
           : `${tariff.price.toLocaleString("ru-RU")} ${tariff.priceSuffix ?? "₽"}`}
       </strong>
       {tariff.features && (
