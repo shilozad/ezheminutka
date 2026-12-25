@@ -7,7 +7,7 @@ import { amenityIconKeys, AmenityIcon } from "@/components/AmenityIcon";
 import type { AmenityIconKey } from "@/components/AmenityIcon";
 import type { LocationSlug } from "@/config/locations";
 import { AdminHeader } from "./AdminHeader";
-const names = { moscow: "Москва", spb: "Санкт-Петербург", kazan: "Казань" };
+const names = { spb: "Санкт-Петербург" };
 type Asset = { id: string; url: string };
 export default function Editor({
   admin,
@@ -20,8 +20,8 @@ export default function Editor({
   initialLogo: Asset | null;
   uploadEnabled: boolean;
 }) {
-  const [city, setCity] = useState(admin.allowedLocations[0]),
-    [data, setData] = useState(initial),
+  const city = "spb";
+  const [data, setData] = useState(initial),
     [logo, setLogo] = useState(initialLogo),
     [busy, setBusy] = useState(""),
     [message, setMessage] = useState(""),
@@ -153,7 +153,7 @@ export default function Editor({
             <h1>Внешний вид сайта</h1>
             {dirtyCities.has(city) && <small>Есть несохранённые изменения</small>}
           </div>
-          <a href={`/${city}`} target="_blank">
+          <a href="/" target="_blank">
             Открыть страницу кафе ↗
           </a>
         </div>
@@ -170,14 +170,6 @@ export default function Editor({
             <p>Рекомендуется PNG/WebP с прозрачным фоном.</p>
           </section>
         )}
-        <div className="admin-city-tabs">
-          {admin.allowedLocations.map((x) => (
-            <button className={city === x ? "active" : ""} onClick={() => setCity(x)} key={x}>
-              {names[x]}{" "}
-              {dirtyCities.has(x) && <span aria-label="Есть несохранённые изменения">•</span>}
-            </button>
-          ))}
-        </div>
         <section className="appearance-section">
           <h2>Первый экран</h2>
           <Field

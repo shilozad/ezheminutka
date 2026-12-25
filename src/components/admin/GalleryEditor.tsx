@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { AdminContext } from "@/lib/admin-auth";
 import type { AdminGalleryItem } from "@/lib/admin-gallery";
 import { AdminHeader } from "./AdminHeader";
-const names = { moscow: "Москва", spb: "Санкт-Петербург", kazan: "Казань" };
+const names = { spb: "Санкт-Петербург" };
 export default function GalleryEditor({
   admin,
   initial,
@@ -13,8 +13,8 @@ export default function GalleryEditor({
   initial: Record<string, AdminGalleryItem[]>;
   uploadEnabled: boolean;
 }) {
-  const [city, setCity] = useState(admin.allowedLocations[0]),
-    [data, setData] = useState(initial),
+  const city = "spb";
+  const [data, setData] = useState(initial),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const items = data[city] ?? [];
@@ -119,15 +119,6 @@ export default function GalleryEditor({
             />
           </label>
         </div>
-        {admin.role === "SUPERADMIN" && (
-          <div className="admin-city-tabs">
-            {admin.allowedLocations.map((x) => (
-              <button key={x} className={city === x ? "active" : ""} onClick={() => setCity(x)}>
-                {names[x]}
-              </button>
-            ))}
-          </div>
-        )}
         {!items.length && <div className="gallery-empty">В галерее пока нет фотографий.</div>}
         <div className="gallery-editors">
           {items.map((item, i) => (

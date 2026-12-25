@@ -31,7 +31,6 @@ export function BookingForm({
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const payload = {
-      locationId: location.slug,
       fullName: form.get("fullName"),
       phone: form.get("phone"),
       visitDate: form.get("visitDate"),

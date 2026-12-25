@@ -40,7 +40,7 @@ export async function getPublicGallery(
   if (!process.env.DATABASE_URL) return fallbackGallery(city);
   try {
     const result = await getPool().query(
-      `SELECT g.*,m.storage_key FROM gallery_items g LEFT JOIN media_assets m ON m.id=g.media_asset_id WHERE g.location_id=$1 ${includeInactive ? "" : "AND g.active=TRUE"} ORDER BY g.sort_order,g.id`,
+      `SELECT g.*,m.storage_key FROM gallery_items g LEFT JOIN media_assets m ON m.id=g.media_asset_id AND m.location_id=g.location_id WHERE g.location_id=$1 ${includeInactive ? "" : "AND g.active=TRUE"} ORDER BY g.sort_order,g.id`,
       [city],
     );
     return Promise.all(

@@ -6,7 +6,7 @@ export async function GET(request: Request) {
   try {
     if (process.env.DATABASE_URL) {
       const r = await getPool().query(
-        `SELECT m.storage_key FROM brand_settings b JOIN media_assets m ON m.id=b.logo_asset_id WHERE b.id=1`,
+        `SELECT m.storage_key FROM brand_settings b JOIN media_assets m ON m.id=b.logo_asset_id WHERE b.id=1 AND m.location_id IS NULL`,
       );
       if (r.rows[0] && (await mediaExists(r.rows[0].storage_key))) {
         target = mediaUrl(r.rows[0].storage_key);
@@ -15,5 +15,8 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("Logo fallback:", e);
   }
-  return Response.redirect(new URL(target, request.url), 307);
+  return new Response(null, {
+    status: 307,
+    headers: { Location: target, "Cache-Control": "no-store" },
+  });
 }

@@ -4,15 +4,14 @@ import { useRouter } from "next/navigation";
 import type { AdminContext } from "@/lib/admin-auth";
 import type { AdminBooking } from "@/lib/admin-bookings";
 import { servicesByLocation } from "@/content/services";
-import type { LocationSlug } from "@/config/locations";
+
 import { AdminHeader } from "./AdminHeader";
-const cities = { moscow: "Москва", spb: "Санкт-Петербург", kazan: "Казань" },
-  statuses = {
-    NEW: "Новая",
-    CONFIRMED: "Подтверждена",
-    CANCELLED: "Отменена",
-    COMPLETED: "Завершена",
-  };
+const statuses = {
+  NEW: "Новая",
+  CONFIRMED: "Подтверждена",
+  CANCELLED: "Отменена",
+  COMPLETED: "Завершена",
+};
 export default function AdminDashboard({
   admin,
   initialBookings,
@@ -23,20 +22,18 @@ export default function AdminDashboard({
   const router = useRouter(),
     [search, setSearch] = useState(""),
     [status, setStatus] = useState(""),
-    [city, setCity] = useState(""),
     [editing, setEditing] = useState<AdminBooking | null | "new">(null);
   const list = useMemo(
     () =>
       initialBookings.filter(
         (b) =>
-          (!city || b.locationId === city) &&
           (!status || b.status === status) &&
           (!search ||
             `${b.fullName} ${b.phone} ${b.publicNumber}`
               .toLowerCase()
               .includes(search.toLowerCase())),
       ),
-    [initialBookings, search, status, city],
+    [initialBookings, search, status],
   );
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Moscow",
@@ -58,15 +55,6 @@ export default function AdminDashboard({
             Добавить бронь
           </button>
         </div>
-        {admin.role === "SUPERADMIN" && (
-          <div className="admin-city-tabs">
-            {[["", "Все кафе"], ...Object.entries(cities)].map(([id, name]) => (
-              <button className={city === id ? "active" : ""} onClick={() => setCity(id)} key={id}>
-                {name}
-              </button>
-            ))}
-          </div>
-        )}
         <div className="admin-stats">
           <Stat n={list.filter((x) => x.status === "NEW").length} t="Новые" />
           <Stat n={list.filter((x) => x.status === "CONFIRMED").length} t="Подтверждённые" />
@@ -102,17 +90,13 @@ export default function AdminDashboard({
                 {b.visitDate} · {b.visitTime} — {b.fullName}
               </h3>
               <p>
-                {cities[b.locationId as LocationSlug]} · {b.guestCount} гост. · {b.phone}
+                {b.guestCount} гост. · {b.phone}
               </p>
               <details>
                 <summary>Подробнее</summary>
                 <p>
-                  {
-                    servicesByLocation[b.locationId as LocationSlug].find(
-                      (x) => x.id === b.visitType,
-                    )?.title
-                  }{" "}
-                  · {b.source === "PUBLIC" ? "С сайта" : "Создано администратором"}
+                  {servicesByLocation.spb.find((x) => x.id === b.visitType)?.title} ·{" "}
+                  {b.source === "PUBLIC" ? "С сайта" : "Создано администратором"}
                 </p>
                 {b.comment && <p>Комментарий: {b.comment}</p>}
                 {b.adminNote && <p>Заметка: {b.adminNote}</p>}
@@ -156,9 +140,7 @@ function BookingModal({
   close: () => void;
   refresh: () => void;
 }) {
-  const defaultCity = (booking?.locationId || admin.allowedLocations[0]) as LocationSlug,
-    [location, setLocation] = useState(defaultCity),
-    [error, setError] = useState(""),
+  const [error, setError] = useState(""),
     [saving, setSaving] = useState(false),
     [deleting, setDeleting] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -213,24 +195,6 @@ function BookingModal({
         </button>
         <h2>{booking ? "Редактировать бронь" : "Добавить бронь"}</h2>
         <label>
-          Город
-          <select
-            name="locationId"
-            value={location}
-            disabled={admin.role !== "SUPERADMIN"}
-            onChange={(e) => setLocation(e.target.value as LocationSlug)}
-          >
-            {admin.allowedLocations.map((x) => (
-              <option key={x} value={x}>
-                {cities[x]}
-              </option>
-            ))}
-          </select>
-          {admin.role !== "SUPERADMIN" && (
-            <input type="hidden" name="locationId" value={location} />
-          )}
-        </label>
-        <label>
           ФИО
           <input name="fullName" defaultValue={booking?.fullName} required />
         </label>
@@ -262,7 +226,7 @@ function BookingModal({
         <label>
           Тип посещения
           <select name="visitType" defaultValue={booking?.visitType}>
-            {servicesByLocation[location]
+            {servicesByLocation.spb
               .filter((x) => x.enabled)
               .map((x) => (
                 <option key={x.id} value={x.id}>

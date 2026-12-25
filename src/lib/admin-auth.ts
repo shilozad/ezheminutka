@@ -10,7 +10,7 @@ export type AdminContext = {
   role: "SUPERADMIN" | "LOCATION_ADMIN";
   allowedLocations: LocationSlug[];
 };
-const allLocations: LocationSlug[] = ["moscow", "spb", "kazan"];
+const allLocations: LocationSlug[] = ["spb"];
 export async function getAdminContext(): Promise<AdminContext | null> {
   if (!process.env.DATABASE_URL || !process.env.ADMIN_SESSION_SECRET) return null;
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
@@ -24,14 +24,19 @@ export async function getAdminContext(): Promise<AdminContext | null> {
   );
   const user = result.rows[0];
   if (!user?.active || user.session_version !== session.sessionVersion) return null;
+  if (
+    user.role !== "SUPERADMIN" &&
+    (user.role !== "LOCATION_ADMIN" || !user.locations.includes("spb"))
+  )
+    return null;
   return {
     id: user.id,
     username: user.username,
     displayName: user.display_name,
     role: user.role,
-    allowedLocations: user.role === "SUPERADMIN" ? allLocations : user.locations,
+    allowedLocations: allLocations,
   };
 }
 export function canAccessLocation(admin: AdminContext, location: string) {
-  return admin.allowedLocations.includes(location as LocationSlug);
+  return location === "spb" && admin.allowedLocations.includes("spb");
 }

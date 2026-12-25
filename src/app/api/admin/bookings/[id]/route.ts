@@ -40,7 +40,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return fail("Проверьте статус и заметку.", 422);
     const updated = await getPool().query(
       `UPDATE bookings SET location_id=$2,full_name=$3,phone=$4,visit_date=$5,visit_time=$6,guest_count=$7,visit_type=$8,comment=$9,status=$10,admin_note=$11,updated_at=NOW()
-       WHERE id=$1 AND ($12::boolean OR location_id = ANY($13::varchar[]))`,
+       WHERE id=$1 AND location_id=$12 AND location_id = ANY($13::varchar[])`,
       [
         id,
         b.locationId,
@@ -53,7 +53,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         b.comment,
         status,
         note,
-        auth.admin!.role === "SUPERADMIN",
+        "spb",
         auth.admin!.allowedLocations,
       ],
     );
@@ -70,8 +70,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     const auth = await access(request, id);
     if (auth.error) return auth.error;
     const deleted = await getPool().query(
-      "DELETE FROM bookings WHERE id=$1 AND ($2::boolean OR location_id = ANY($3::varchar[]))",
-      [id, auth.admin!.role === "SUPERADMIN", auth.admin!.allowedLocations],
+      "DELETE FROM bookings WHERE id=$1 AND location_id=$2 AND location_id = ANY($3::varchar[])",
+      [id, "spb", auth.admin!.allowedLocations],
     );
     if (!deleted.rowCount) return fail("Бронь не найдена или недостаточно прав.", 404);
     return NextResponse.json({ ok: true });

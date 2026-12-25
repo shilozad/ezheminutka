@@ -16,9 +16,7 @@ type ValidationResult =
   { ok: true; value: BookingInput } | { ok: false; message: string; honeypot?: boolean };
 
 const timeZones: Record<LocationSlug, string> = {
-  moscow: "Europe/Moscow",
   spb: "Europe/Moscow",
-  kazan: "Europe/Moscow",
 };
 
 function textField(value: unknown): string | null {
@@ -46,10 +44,13 @@ export function validateBookingFields(
   }
 
   const input = body as Record<string, unknown>;
-  if (typeof input.locationId !== "string" || !isLocationSlug(input.locationId)) {
-    return { ok: false, message: "Выбран неизвестный город." };
+  if (
+    input.locationId !== undefined &&
+    (typeof input.locationId !== "string" || !isLocationSlug(input.locationId))
+  ) {
+    return { ok: false, message: "Это кафе недоступно." };
   }
-  const locationId = input.locationId;
+  const locationId: LocationSlug = "spb";
   const fullName = textField(input.fullName);
   if (!fullName || fullName.length < 2 || fullName.length > 120) {
     return { ok: false, message: "Укажите ФИО длиной от 2 до 120 символов." };

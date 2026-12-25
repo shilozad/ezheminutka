@@ -3,14 +3,10 @@ import { args, password, hash, pool } from "./admin-cli-common.mjs";
 const a = args(),
   username = a.username?.trim().toLowerCase(),
   role = a.role,
-  locations = a.locations?.split(",").filter(Boolean) ?? [];
+  locations = role === "LOCATION_ADMIN" ? ["spb"] : [];
 if (!username || !a["display-name"] || !["SUPERADMIN", "LOCATION_ADMIN"].includes(role))
   throw new Error("Укажите --username, --display-name и корректный --role.");
-if (
-  role === "LOCATION_ADMIN" &&
-  (!locations.length || locations.some((x) => !["moscow", "spb", "kazan"].includes(x)))
-)
-  throw new Error("LOCATION_ADMIN требует --locations moscow, spb или kazan.");
+if (a.locations && a.locations !== "spb") throw new Error("Доступно только кафе Санкт-Петербурга.");
 const db = await pool();
 const client = await db.connect();
 try {

@@ -15,7 +15,5 @@ const emptyMedia = (): LocationMedia => ({
   ogCover: null,
 });
 export const mediaByLocation: Record<LocationSlug, LocationMedia> = {
-  moscow: emptyMedia(),
   spb: emptyMedia(),
-  kazan: emptyMedia(),
 };

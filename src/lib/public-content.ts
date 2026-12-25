@@ -18,7 +18,7 @@ export type LocationPresentation = {
 export function fallbackPresentation(city: LocationSlug): LocationPresentation {
   const location = getLocation(city);
   return {
-    heroEyebrow: "Необычная пауза в большом городе",
+    heroEyebrow: "Время для маленьких радостей",
     heroTitle: location.heroTitle,
     heroDescription: location.description,
     heroImage: mediaByLocation[city].hero,
@@ -37,11 +37,11 @@ export async function getLocationPresentation(
   try {
     const [content, cards] = await Promise.all([
       getPool().query(
-        `SELECT c.*,m.storage_key hero_key FROM location_page_content c LEFT JOIN media_assets m ON m.id=c.hero_asset_id WHERE c.location_id=$1`,
+        `SELECT c.*,m.storage_key hero_key FROM location_page_content c LEFT JOIN media_assets m ON m.id=c.hero_asset_id AND m.location_id=c.location_id WHERE c.location_id=$1`,
         [city],
       ),
       getPool().query(
-        `SELECT a.*,m.storage_key background_key FROM location_amenities a LEFT JOIN media_assets m ON m.id=a.background_asset_id WHERE a.location_id=$1 ${includeInactive ? "" : "AND a.active=TRUE"} ORDER BY a.sort_order,a.id`,
+        `SELECT a.*,m.storage_key background_key FROM location_amenities a LEFT JOIN media_assets m ON m.id=a.background_asset_id AND m.location_id=a.location_id WHERE a.location_id=$1 ${includeInactive ? "" : "AND a.active=TRUE"} ORDER BY a.sort_order,a.id`,
         [city],
       ),
     ]);

@@ -5,12 +5,15 @@ import { Footer } from "@/components/Footer";
 import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} — тайм-кафе с ёжиками`,
+    default: `${siteConfig.name} — тайм-кафе с ёжиками в Санкт-Петербурге`,
     template: `%s — ${siteConfig.name}`,
   },
   description: siteConfig.description,
 };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+import { getCafeSettings } from "@/lib/cafe-settings";
+export const dynamic = "force-dynamic";
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { location } = await getCafeSettings();
   return (
     <html lang="ru">
       <body>
@@ -19,7 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <Header />
         <main id="content">{children}</main>
-        <Footer />
+        <Footer location={location} />
       </body>
     </html>
   );

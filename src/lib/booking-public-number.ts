@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { LocationSlug } from "@/config/locations";
 
-const prefixes: Record<LocationSlug, string> = { moscow: "MSK", spb: "SPB", kazan: "KZN" };
+const prefixes: Record<LocationSlug, string> = { spb: "SPB" };
 const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 export function createBookingPublicNumber(location: LocationSlug): string {

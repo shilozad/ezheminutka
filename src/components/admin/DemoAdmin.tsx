@@ -1,9 +1,12 @@
 "use client";
+import { StaffEditor } from "./StaffEditor";
+import { SettingsEditor } from "./SettingsEditor";
+import { defaultCafeSettings } from "@/content/cafe-settings";
 import { useEffect, useRef, useState } from "react";
 import { AmenityIcon, amenityIconKeys, type AmenityIconKey } from "@/components/AmenityIcon";
-type City = "moscow" | "spb" | "kazan";
-type Role = "SUPERADMIN" | City;
-type Tab = "bookings" | "appearance" | "gallery";
+type City = "spb";
+type Role = "SUPERADMIN" | "STAFF";
+type Tab = "bookings" | "appearance" | "gallery" | "settings" | "staff";
 type Booking = {
   id: number;
   city: City;
@@ -21,11 +24,11 @@ type Gallery = {
   active: boolean;
   url: string | null;
 };
-const names: Record<City, string> = { moscow: "Москва", spb: "Санкт-Петербург", kazan: "Казань" };
+const names: Record<City, string> = { spb: "Санкт-Петербург" };
 const initialBookings: Booking[] = [
   {
     id: 1,
-    city: "moscow",
+    city: "spb",
     name: "Иван Тестовый",
     phone: "+7 900 000-00-01",
     date: "15 августа, 14:00",
@@ -41,7 +44,7 @@ const initialBookings: Booking[] = [
   },
   {
     id: 3,
-    city: "kazan",
+    city: "spb",
     name: "Алексей Тестовый",
     phone: "+7 900 000-00-03",
     date: "17 августа, 12:00",
@@ -76,7 +79,7 @@ const appearance = () =>
     (Object.keys(names) as City[]).map((city) => [
       city,
       {
-        eyebrow: "Необычная пауза в большом городе",
+        eyebrow: "Время для маленьких радостей",
         title: `Тайм-кафе с ёжиками — ${names[city]}`,
         description: "Живые ёжики, уют, игры и необычный отдых.",
         hero: null as string | null,
@@ -104,18 +107,15 @@ const appearance = () =>
 export default function DemoAdmin() {
   const [role, setRole] = useState<Role>("SUPERADMIN"),
     [tab, setTab] = useState<Tab>("bookings"),
-    [city, setCity] = useState<City>("moscow"),
     [bookings, setBookings] = useState(initialBookings),
     [galleries, setGalleries] = useState(gallery),
     [looks, setLooks] = useState(appearance),
     [selected, setSelected] = useState<Booking | null>(null),
     [filter, setFilter] = useState("all"),
-    [logo, setLogo] = useState<string | null>(null);
+    [logo, setLogo] = useState<string | null>(null),
+    [resetVersion, setResetVersion] = useState(0);
+  const city: City = "spb";
   const urls = useRef<string[]>([]);
-  const allowed: City[] = role === "SUPERADMIN" ? ["moscow", "spb", "kazan"] : [role];
-  useEffect(() => {
-    if (!allowed.includes(city)) setCity(allowed[0]);
-  }, [role]);
   useEffect(() => () => urls.current.forEach(URL.revokeObjectURL), []);
   const local = (file: File) => {
     const url = URL.createObjectURL(file);
@@ -131,6 +131,7 @@ export default function DemoAdmin() {
     setLogo(null);
     setSelected(null);
     setFilter("all");
+    setResetVersion((v) => v + 1);
   };
   const currentG = galleries[city],
     look = looks[city];
@@ -147,23 +148,29 @@ export default function DemoAdmin() {
           <b>Ежеминутка</b>
           <span>Интерактивная демонстрация</span>
           <nav>
-            {(["bookings", "appearance", "gallery"] as Tab[]).map((x, i) => (
+            {(["bookings", "appearance", "gallery", "settings"] as Tab[]).map((x, i) => (
               <button className={tab === x ? "active" : ""} onClick={() => setTab(x)} key={x}>
-                {["Брони", "Внешний вид", "Галерея"][i]}
+                {["Брони", "Внешний вид", "Галерея", "Тарифы и контакты"][i]}
               </button>
             ))}
+            {role === "SUPERADMIN" && (
+              <button className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>
+                Сотрудники
+              </button>
+            )}
           </nav>
         </div>
         <div>
           <select
             aria-label="Роль в демо"
             value={role}
-            onChange={(e) => setRole(e.target.value as Role)}
+            onChange={(e) => {
+              setRole(e.target.value as Role);
+              if (tab === "staff") setTab("bookings");
+            }}
           >
-            <option value="SUPERADMIN">Суперадмин</option>
-            <option value="moscow">Админ Москвы</option>
-            <option value="spb">Админ Санкт-Петербурга</option>
-            <option value="kazan">Админ Казани</option>
+            <option value="SUPERADMIN">Владелец</option>
+            <option value="STAFF">Администратор</option>
           </select>
           <button onClick={reset}>Сбросить демо</button>
         </div>
@@ -173,12 +180,22 @@ export default function DemoAdmin() {
           Все изменения существуют только в памяти этой вкладки. Реальная публичная страница от демо
           не изменится.
         </div>
-        <div className="admin-city-tabs">
-          {allowed.map((x) => (
-            <button key={x} className={city === x ? "active" : ""} onClick={() => setCity(x)}>
-              {names[x]}
-            </button>
-          ))}
+        <div hidden={tab !== "staff" || role !== "SUPERADMIN"}>
+          <StaffEditor
+            key={`staff-${resetVersion}`}
+            initial={[
+              {
+                id: "demo-staff",
+                username: "demo",
+                displayName: "Тестовый администратор",
+                active: true,
+              },
+            ]}
+            demo
+          />
+        </div>
+        <div hidden={tab !== "settings"}>
+          <SettingsEditor key={`settings-${resetVersion}`} initial={defaultCafeSettings} demo />
         </div>
         {tab === "bookings" && (
           <section>
@@ -275,7 +292,7 @@ export default function DemoAdmin() {
           <section className="appearance">
             <div className="admin-title">
               <h1>Внешний вид</h1>
-              <a href={`/${city}`} target="_blank">
+              <a href="/" target="_blank">
                 Открыть страницу кафе ↗
               </a>
             </div>
